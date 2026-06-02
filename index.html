@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Wallet</title>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap"
+rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Kanit',sans-serif;
+}
+
+body{
+  background:#f5f7fb;
+  padding:20px;
+  color:#333;
+  transition:0.3s;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+}
+
+h1{
+  font-size:38px;
+  margin-bottom:20px;
+}
+
+.card{
+
+  background:white;
+
+  padding:25px;
+
+  border-radius:25px;
+
+  margin-bottom:20px;
+
+  box-shadow:
+  0 8px 25px rgba(0,0,0,0.08);
+
+}
+
+.balance{
+  font-size:45px;
+  font-weight:bold;
+  margin-top:10px;
+}
+
+.summary{
+  display:flex;
+  gap:15px;
+  margin-top:20px;
+}
+
+.box{
+  flex:1;
+  padding:20px;
+  border-radius:20px;
+  color:white;
+}
+
+.wallet-box{
+  background:#7c8cff;
+}
+
+.income-box{
+  background:#62c98d;
+}
+
+.expense-box{
+  background:#ff6b6b;
+}
+
+input,
+select,
+button{
+
+  width:100%;
+
+  padding:14px;
+
+  border:none;
+
+  border-radius:15px;
+
+  margin-top:12px;
+
+  font-size:15px;
+
+}
+
+input,
+select{
+  background:#f3f4f8;
+}
+
+button{
+  background:#7c8cff;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.transaction{
+
+  background:white;
+
+  padding:18px;
+
+  border-radius:20px;
+
+  margin-bottom:12px;
+
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  box-shadow:
+  0 5px 15px rgba(0,0,0,0.04);
+
+}
+
+.left p{
+  color:#666;
+}
+
+.left small{
+  color:#888;
+}
+
+.green{
+  color:#16a34a;
+  font-weight:bold;
+}
+
+.red{
+  color:#dc2626;
+  font-weight:bold;
+}
+
+.delete-btn{
+  background:#ff6b6b;
+  padding:8px 12px;
+  border:none;
+  border-radius:10px;
+  color:white;
+  margin-left:10px;
+}
+
+.group-title{
+  margin-top:30px;
+  margin-bottom:15px;
+  font-size:24px;
+}
+
+@media(max-width:768px){
+
+  .summary{
+    flex-direction:column;
+  }
+
+  .transaction{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:10px;
+  }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 id="walletTitle">
+💸 My Wallet
+</h1>
+
+<!-- เปลี่ยนชื่อ -->
+<div class="card">
+
+<h3>✏️ เปลี่ยนชื่อ Wallet</h3>
+
+<input
+type="text"
+id="walletName"
+placeholder="ตั้งชื่อ Wallet">
+
+<button onclick="changeWalletName()">
+บันทึกชื่อ
+</button>
+
+</div>
+
+<!-- เปลี่ยนธีม -->
+<div class="card">
+
+<h3>🎨 เปลี่ยนสีพื้นหลัง</h3>
+
+<select id="themeSelect"
+onchange="changeTheme()">
+
+<option value="#f5f7fb">
+Default
+</option>
+
+<option value="#ffeef5">
+Pastel Pink
+</option>
+
+<option value="#e0f2fe">
+Sky Blue
+</option>
+
+<option value="#ecfccb">
+Matcha
+</option>
+
+<option value="#111827">
+Dark Mode
+</option>
+
+</select>
+
+</div>
+
+<!-- ยอดเงิน -->
+<div class="card">
+
+<p>ยอดเงินคงเหลือ</p>
+
+<div class="balance"
+id="balance">
+0 บาท
+</div>
+
+<div class="summary">
+
+<div class="box wallet-box">
+
+<p>เงินตั้งต้น</p>
+
+<h2 id="walletMoney">
+0 บาท
+</h2>
+
+</div>
+
+<div class="box income-box">
+
+<p>รายรับ</p>
+
+<h2 id="income">
+0 บาท
+</h2>
+
+</div>
+
+<div class="box expense-box">
+
+<p>รายจ่าย</p>
+
+<h2 id="expense">
+0 บาท
+</h2>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- เงินตั้งต้น -->
+<div class="card">
+
+<h3>💰 เงินตั้งต้น</h3>
+
+<input
+type="number"
+id="startMoney"
+placeholder="กรอกจำนวนเงิน">
+
+<button onclick="saveStartMoney()">
+บันทึกเงินตั้งต้น
+</button>
+
+</div>
+
+<!-- เพิ่มรายการ -->
+<div class="card">
+
+<h3>📋 เพิ่มรายการ</h3>
+
+<input
+type="text"
+id="detail"
+placeholder="รายละเอียด">
+
+<input
+type="number"
+id="amount"
+placeholder="จำนวนเงิน">
+
+<select id="type"
+onchange="updateCategoryOptions()">
+
+<option value="income">
+รายรับ
+</option>
+
+<option value="expense">
+รายจ่าย
+</option>
+
+</select>
+
+<select id="category">
+</select>
+
+<input
+type="text"
+id="note"
+placeholder="หมายเหตุเพิ่มเติม">
+
+<input
+type="date"
+id="date">
+
+<button onclick="addTransaction()">
+เพิ่มรายการ
+</button>
+
+</div>
+
+<!-- กราฟ -->
+<div class="card">
+
+<h3>📊 สรุปรายจ่าย</h3>
+
+<canvas id="expenseChart"></canvas>
+
+</div>
+
+<!-- รายการ -->
+<div id="transactionList"></div>
+
+</div>
+
+<script>
+
+let startMoney =
+parseFloat(localStorage.getItem("startMoney")) || 0;
+
+let transactions =
+JSON.parse(localStorage.getItem("transactions")) || [];
+
+let chart;
+
+function saveData(){
+
+  localStorage.setItem(
+    "transactions",
+    JSON.stringify(transactions)
+  );
+
+}
+
+function saveStartMoney(){
+
+  startMoney = parseFloat(
+    document.getElementById("startMoney").value
+  ) || 0;
+
+  localStorage.setItem(
+    "startMoney",
+    startMoney
+  );
+
+  renderTransactions();
+
+}
+
+function updateCategoryOptions(){
+
+  const type =
+  document.getElementById("type").value;
+
+  const category =
+  document.getElementById("category");
+
+  category.innerHTML = "";
+
+  if(type === "income"){
+
+    category.innerHTML = `
+
+      <option value="รายได้ประจำ">
+      💼 รายได้ประจำ
+      </option>
+
+      <option value="รายได้พิเศษ">
+      ✨ รายได้พิเศษ
+      </option>
+
+    `;
+
+  }else{
+
+    category.innerHTML = `
+
+      <option value="อาหาร">
+      🍜 อาหาร
+      </option>
+
+      <option value="เดินทาง">
+      ⛽ เดินทาง
+      </option>
+
+      <option value="บ้าน">
+      🏠 บ้าน
+      </option>
+
+      <option value="หนี้">
+      💳 หนี้
+      </option>
+
+      <option value="ช้อปปิ้ง">
+      🛍️ ช้อปปิ้ง
+      </option>
+
+      <option value="อื่นๆ">
+      📦 อื่นๆ
+      </option>
+
+    `;
+
+  }
+
+}
+
+function renderChart(categoryTotals){
+
+  const canvas =
+  document.getElementById("expenseChart");
+
+  if(!canvas) return;
+
+  const ctx =
+  canvas.getContext("2d");
+
+  if(chart){
+    chart.destroy();
+  }
+
+  const labels =
+  Object.keys(categoryTotals);
+
+  const data =
+  Object.values(categoryTotals);
+
+  if(labels.length === 0){
+    return;
+  }
+
+  chart = new Chart(ctx,{
+
+    type:"pie",
+
+    data:{
+
+      labels:labels,
+
+      datasets:[{
+
+        label:"รายจ่าย",
+
+        data:data,
+
+        borderWidth:1
+
+      }]
+
+    },
+
+    options:{
+
+      responsive:true,
+
+      plugins:{
+
+        legend:{
+          position:"bottom"
+        }
+
+      }
+
+    }
+
+  });
+
+}
+
+function renderTransactions(){
+
+  const list =
+  document.getElementById("transactionList");
+
+  list.innerHTML = "";
+
+  let income = 0;
+  let expense = 0;
+
+  const grouped = {};
+  const categoryTotals = {};
+
+  transactions.forEach((item,index)=>{
+
+    const month =
+    item.date.substring(0,7);
+
+    if(!grouped[month]){
+      grouped[month] = [];
+    }
+
+    grouped[month].push({
+      ...item,
+      index
+    });
+
+    if(item.type === "income"){
+
+      income += item.amount;
+
+    }else{
+
+      expense += item.amount;
+
+      if(!categoryTotals[item.category]){
+        categoryTotals[item.category] = 0;
+      }
+
+      categoryTotals[item.category] += item.amount;
+
+    }
+
+  });
+
+  Object.keys(grouped)
+  .sort()
+  .reverse()
+  .forEach(month=>{
+
+    const title =
+    document.createElement("div");
+
+    title.innerHTML = `
+    <div class="group-title">
+    📆 ${month}
+    </div>
+    `;
+
+    list.appendChild(title);
+
+    grouped[month]
+    .sort((a,b)=>
+    new Date(b.date)-new Date(a.date)
+    )
+    .forEach(item=>{
+
+      const div =
+      document.createElement("div");
+
+      div.className = "transaction";
+
+      div.innerHTML = `
+
+      <div class="left">
+
+      <h3>
+      ${item.detail}
+      </h3>
+
+      <p>
+      ${item.category}
+      </p>
+
+      <small>
+      📅 ${item.date}
+      </small>
+
+      <br>
+
+      <small>
+      📝 ${item.note || "-"}
+      </small>
+
+      </div>
+
+      <div>
+
+      <span class="
+      ${item.type === "income"
+      ? "green"
+      : "red"}">
+
+      ${item.type === "income"
+      ? "+"
+      : "-"}
+
+      ${item.amount} บาท
+
+      </span>
+
+      <button
+      class="delete-btn"
+      onclick="deleteTransaction(${item.index})">
+
+      ลบ
+
+      </button>
+
+      </div>
+
+      `;
+
+      list.appendChild(div);
+
+    });
+
+  });
+
+  const balance =
+  startMoney + income - expense;
+
+  document.getElementById("walletMoney")
+  .innerText = startMoney + " บาท";
+
+  document.getElementById("income")
+  .innerText = income + " บาท";
+
+  document.getElementById("expense")
+  .innerText = expense + " บาท";
+
+  document.getElementById("balance")
+  .innerText = balance + " บาท";
+
+  renderChart(categoryTotals);
+
+}
+
+function addTransaction(){
+
+  const detail =
+  document.getElementById("detail").value;
+
+  const amount =
+  parseFloat(
+  document.getElementById("amount").value
+  );
+
+  const type =
+  document.getElementById("type").value;
+
+  const category =
+  document.getElementById("category").value;
+
+  const note =
+  document.getElementById("note").value;
+
+  const date =
+  document.getElementById("date").value;
+
+  if(!detail || !amount || !date){
+
+    alert("กรอกข้อมูลให้ครบ");
+    return;
+
+  }
+
+  transactions.push({
+
+    detail,
+    amount,
+    type,
+    category,
+    note,
+    date
+
+  });
+
+  saveData();
+  renderTransactions();
+
+  document.getElementById("detail").value = "";
+  document.getElementById("amount").value = "";
+  document.getElementById("note").value = "";
+  document.getElementById("date").value = "";
+
+}
+
+function deleteTransaction(index){
+
+  transactions.splice(index,1);
+
+  saveData();
+  renderTransactions();
+
+}
+
+function changeTheme(){
+
+  const color =
+  document.getElementById("themeSelect").value;
+
+  document.body.style.background =
+  color;
+
+  localStorage.setItem(
+  "themeColor",
+  color
+  );
+
+}
+
+function changeWalletName(){
+
+  const name =
+  document.getElementById("walletName").value;
+
+  if(!name) return;
+
+  document.getElementById("walletTitle")
+  .innerText = "💸 " + name;
+
+  localStorage.setItem(
+  "walletName",
+  name
+  );
+
+}
+
+const savedTheme =
+localStorage.getItem("themeColor");
+
+if(savedTheme){
+
+  document.body.style.background =
+  savedTheme;
+
+  document.getElementById("themeSelect").value =
+  savedTheme;
+
+}
+
+const savedWalletName =
+localStorage.getItem("walletName");
+
+if(savedWalletName){
+
+  document.getElementById("walletTitle")
+  .innerText =
+  "💸 " + savedWalletName;
+
+}
+
+updateCategoryOptions();
+renderTransactions();
+
+</script>
+
+</body>
+</html>
